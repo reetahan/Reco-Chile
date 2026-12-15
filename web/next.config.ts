@@ -7,7 +7,9 @@ const nextConfig: NextConfig = {
   // `web/Dockerfile` can ship a small image that runs `node server.js` without
   // `node_modules` or a package manager. Harmless outside Docker: `pnpm dev`,
   // `pnpm start` and `pnpm e2e` are unaffected by the extra output.
-  output: "standalone",
+  // Off on Vercel (which sets VERCEL=1): its build adapter packages the app
+  // itself, and the standalone step then fails on a missing trace file.
+  output: process.env.VERCEL ? undefined : "standalone",
 };
 
 // Wires `i18n/request.ts` (the default path) into the build so that server
