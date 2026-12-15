@@ -87,6 +87,7 @@ TRANSLATIONS = {
         "Invalid IPE format. Enter the nine-digit IPE plus its numeric verifier digit, for example 111222333-4. Dots and the hyphen are optional.": "Formato IPE inválido. Ingresa el IPE de nueve dígitos y su dígito verificador numérico, por ejemplo 111222333-4. Los puntos y el guion son opcionales.",
         "Add at least one valid wish.": "Agrega al menos una preferencia válida.",
         "The request could not be read. Check the submitted fields.": "No se pudo leer la solicitud. Revisa los campos enviados.",
+        "This service only accepts requests from the Reco Chile app.": "Este servicio solo acepta solicitudes de la aplicación Reco Chile.",
         "The program {program_id} appears more than once in the list.": "El programa {program_id} aparece más de una vez en la lista.",
         "Unknown program identifier: {program_id}.": "Identificador de programa desconocido: {program_id}.",
         "Too many address lookups. Wait a moment and try again.": "Demasiadas búsquedas de dirección. Espera un momento y vuelve a intentarlo.",

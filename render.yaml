@@ -1,0 +1,25 @@
+# Render Blueprint for the FastAPI service (render.com → New → Blueprint).
+# The frontend is deployed separately on Vercel.
+services:
+  - type: web
+    name: reco-chile-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.api
+    dockerContext: .
+    healthCheckPath: /health
+    # Redeploy only when the API's own files change.
+    buildFilter:
+      paths:
+        - api.py
+        - sae_app/**
+        - data/**
+        - requirements.txt
+        - Dockerfile.api
+    envVars:
+      # The port uvicorn binds in Dockerfile.api.
+      - key: PORT
+        value: "8000"
+      # Prompted for at creation; must match API_PROXY_SECRET on Vercel.
+      - key: SAE_PROXY_SECRET
+        sync: false
