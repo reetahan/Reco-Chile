@@ -4,8 +4,7 @@ Next.js (App Router) + shadcn/ui frontend for the SAE risk estimator. It
 formats and explains; it never computes a probability — every number comes from
 the FastAPI backend (`../api.py`) on top of the `sae_app/` engine.
 
-See **`../CONTRIBUTING.md`** for the conventions and the frontend style guide, and
-**`../docs/architecture.md`** for the API contract and the wizard state model.
+See **`../docs/architecture.md`** for the API contract and the wizard state model.
 
 ## Requirements
 
@@ -60,7 +59,7 @@ pnpm e2e              # Playwright (chromium); starts both halves of the stack
 - FastAPI — `cd .. && .venv/bin/python -m uvicorn api:app --host 127.0.0.1 --port 8000`,
   waited on via `/health`. It runs the interpreter of the repository's own
   `.venv` by path, never a bare `python3`: on macOS that resolves to system
-  Python 3.9, which cannot import `api.py` (see `../CONTRIBUTING.md`). So `.venv` must
+  Python 3.9, which cannot import `api.py` (it needs 3.10+). So `.venv` must
   exist and have `requirements.txt` installed before the first `pnpm e2e`.
 - Next.js — `pnpm dev` on port 3000.
 

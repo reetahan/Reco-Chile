@@ -152,8 +152,8 @@ def probe_wish(label: str, row: pd.Series, flags: dict, student_id: str) -> pd.S
     """One wish exactly as ``attach_mtb_hashes`` would hand it to the engine.
 
     Availability depends only on the program and the student's flags, never on
-    the position in the list (CONTRIBUTING.md, "Equivalence-class pipeline"), so a
-    one-wish probe answers "what would this program do in any list?".
+    the position in the list, so a one-wish probe answers "what would this
+    program do in any list?".
     """
     population = max(round(as_float(row[POP])), 1)
     lottery_percentile = mtb_hash(student_id, row["rbd"])

@@ -363,7 +363,6 @@ Reco-Chile/
 ├── Dockerfile.api                 # Container image for the FastAPI service
 ├── docker-compose.yml             # api + web
 ├── README.md
-├── CONTRIBUTING.md                # Conventions, including the frontend style guide
 ├── .github/workflows/ci.yml       # Python, web, and end-to-end checks
 ├── data/                          # Calibration and program metadata
 ├── docs/

@@ -1,8 +1,8 @@
 """Translations and the ``t()`` helper for API error messages.
 
-English source strings *are* the translation keys (see CONTRIBUTING.md, "i18n
-contract"): ``t("Some English text")`` looks the string up in
-``TRANSLATIONS[lang]`` and falls back to the key unchanged when missing.
+English source strings *are* the translation keys: ``t("Some English text")``
+looks the string up in ``TRANSLATIONS[lang]`` and falls back to the key
+unchanged when missing.
 
 The active language is request-scoped, held in a :class:`contextvars.ContextVar`
 so that concurrent FastAPI requests never share a mutable global. Callers that

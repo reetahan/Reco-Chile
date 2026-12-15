@@ -2,9 +2,8 @@
 
 Design reference for the three layers of Reco-Chile: the Python calculation
 engine (`sae_app/`), the FastAPI adapter (`api.py`), and the Next.js wizard
-(`web/`). `README.md` covers the risk model and the data files; `CONTRIBUTING.md`
-covers day-to-day conventions and the frontend style guide. This document is the
-wire contract and the state model.
+(`web/`). `README.md` covers the risk model and the data files. This document
+is the wire contract and the state model.
 
 ## Design decisions
 
@@ -138,8 +137,7 @@ simulation result and the geocoded home are memory-only.
 ## Product decisions that shape the UI
 
 These were made by reviewing the running app and override a naive one-to-one
-port. The durable rules live in `CONTRIBUTING.md`'s frontend style guide; the
-highlights:
+port:
 
 - **Welcome screen.** The wizard opens on `/[locale]` with a positive-framing
   headline and a single Continue button, then a consent screen

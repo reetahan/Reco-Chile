@@ -370,7 +370,7 @@ def identifier_expectation(raw_identifier: str) -> dict:
     """Normalized identifier, or the error class plus its untranslated key.
 
     Engine errors carry a ``message_key`` and are never translated inside the
-    engine (CONTRIBUTING.md, "Error handling"), so the key is what gets frozen.
+    engine, so the key is what gets frozen.
     """
     try:
         return {
