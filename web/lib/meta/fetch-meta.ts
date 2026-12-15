@@ -8,7 +8,7 @@
  * from `@/lib/api`.
  */
 import { createApiClient } from "@/lib/api/client";
-import { upstreamBaseUrl } from "@/lib/api/upstream";
+import { upstreamAuthHeaders, upstreamBaseUrl } from "@/lib/api/upstream";
 import type { Meta } from "@/lib/api/types";
 
 /** Fetch `/meta` for one locale (only `message`-like copy depends on `lang`). */
@@ -16,5 +16,8 @@ export async function fetchMeta(lang?: string): Promise<Meta> {
   const client = createApiClient({ baseUrl: upstreamBaseUrl(), lang });
   // `no-store`: a redeployed API must not serve stale limits through a
   // long-lived Next.js cache entry.
-  return client.get("/meta", { fetchOptions: { cache: "no-store" } });
+  return client.get("/meta", {
+    headers: upstreamAuthHeaders(),
+    fetchOptions: { cache: "no-store" },
+  });
 }

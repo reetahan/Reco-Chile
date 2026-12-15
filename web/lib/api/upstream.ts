@@ -56,6 +56,18 @@ export function trustsForwardedFor(
 /** Header carrying the shared secret FastAPI checks against SAE_PROXY_SECRET. */
 export const PROXY_SECRET_HEADER = "x-proxy-secret";
 
+/**
+ * Headers every server-side call to FastAPI must carry: the shared secret when
+ * `API_PROXY_SECRET` is set, nothing otherwise. Read from this server's env
+ * only, never from a browser request.
+ */
+export function upstreamAuthHeaders(
+  env: Record<string, string | undefined> = process.env,
+): Record<string, string> {
+  const secret = env.API_PROXY_SECRET?.trim();
+  return secret ? { [PROXY_SECRET_HEADER]: secret } : {};
+}
+
 /** Response headers forwarded FastAPI → browser. */
 const FORWARDED_RESPONSE_HEADERS = ["content-type", "retry-after"] as const;
 
@@ -131,9 +143,9 @@ function forwardedRequestHeaders(
   // (see `clientAddress`), not relayed — and it is always an address, never a
   // request-body field.
   headers.set("x-forwarded-for", clientAddress(request, env));
-  // Set from this server's env only; a browser-sent value is never relayed.
-  const secret = env.API_PROXY_SECRET?.trim();
-  if (secret) headers.set(PROXY_SECRET_HEADER, secret);
+  for (const [name, value] of Object.entries(upstreamAuthHeaders(env))) {
+    headers.set(name, value);
+  }
   return headers;
 }
 

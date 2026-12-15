@@ -7,6 +7,7 @@ import {
   proxyRequest,
   trustsForwardedFor,
   UNKNOWN_CLIENT_ADDRESS,
+  upstreamAuthHeaders,
   upstreamBaseUrl,
 } from "./upstream";
 
@@ -84,6 +85,16 @@ describe("buildUpstreamUrl", () => {
     const url = buildUpstreamUrl(["evil.example.com", "x"], "", base);
     expect(new URL(url).origin).toBe(base);
     expect(url).toBe("http://localhost:8000/evil.example.com/x");
+  });
+});
+
+describe("upstreamAuthHeaders", () => {
+  it("carries API_PROXY_SECRET only when it is set", () => {
+    expect(upstreamAuthHeaders({ API_PROXY_SECRET: " s3cret " })).toEqual({
+      [PROXY_SECRET_HEADER]: "s3cret",
+    });
+    expect(upstreamAuthHeaders({ API_PROXY_SECRET: "  " })).toEqual({});
+    expect(upstreamAuthHeaders({})).toEqual({});
   });
 });
 
