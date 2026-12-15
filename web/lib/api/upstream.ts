@@ -10,7 +10,8 @@
  *
  * Headers are rebuilt, not relayed: only `FORWARDED_REQUEST_HEADERS` cross
  * over (no cookies, no authorization), plus one `X-Forwarded-For` this hop
- * derives itself — see `clientAddress` and `TRUST_PROXY`.
+ * derives itself — see `clientAddress` and `TRUST_PROXY` — and, when
+ * `API_PROXY_SECRET` is set, the `X-Proxy-Secret` FastAPI requires.
  */
 import { NETWORK_ERROR_KEY } from "./errors";
 
@@ -51,6 +52,9 @@ export function trustsForwardedFor(
 ): boolean {
   return env.TRUST_PROXY?.trim() === "1";
 }
+
+/** Header carrying the shared secret FastAPI checks against SAE_PROXY_SECRET. */
+export const PROXY_SECRET_HEADER = "x-proxy-secret";
 
 /** Response headers forwarded FastAPI → browser. */
 const FORWARDED_RESPONSE_HEADERS = ["content-type", "retry-after"] as const;
@@ -127,6 +131,9 @@ function forwardedRequestHeaders(
   // (see `clientAddress`), not relayed — and it is always an address, never a
   // request-body field.
   headers.set("x-forwarded-for", clientAddress(request, env));
+  // Set from this server's env only; a browser-sent value is never relayed.
+  const secret = env.API_PROXY_SECRET?.trim();
+  if (secret) headers.set(PROXY_SECRET_HEADER, secret);
   return headers;
 }
 

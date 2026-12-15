@@ -30,6 +30,7 @@ Run with: uvicorn api:app --reload
 from __future__ import annotations
 
 import hashlib
+import hmac
 import os
 import threading
 import time
@@ -357,6 +358,20 @@ def cors_origins(raw: str | None = None) -> list[str]:
     """
     value = os.environ.get("SAE_CORS_ORIGINS") if raw is None else raw
     return [origin.strip() for origin in (value or "").split(",") if origin.strip()]
+
+
+PROXY_SECRET_HEADER = "x-proxy-secret"
+
+
+def proxy_secret(raw: str | None = None) -> str:
+    """SAE_PROXY_SECRET, or "" when unset.
+
+    When set, every route except /health requires it in ``X-Proxy-Secret``, so a
+    publicly reachable deployment answers only the Next.js proxy. ``raw``
+    overrides the environment and exists for tests.
+    """
+    value = os.environ.get("SAE_PROXY_SECRET") if raw is None else raw
+    return (value or "").strip()
 
 
 async def envelope_http_exception_handler(request: Request, exc: HTTPException):
@@ -1446,6 +1461,30 @@ def create_app() -> FastAPI:
             allow_methods=["*"],
             allow_headers=["*"],
         )
+
+    secret = proxy_secret()
+    if secret:
+        expected = secret.encode()
+
+        @application.middleware("http")
+        async def require_proxy_secret(request: Request, call_next):
+            # /health stays open for the host's liveness probe.
+            if request.url.path != "/health":
+                given = request.headers.get(PROXY_SECRET_HEADER, "").encode()
+                if not hmac.compare_digest(given, expected):
+                    lang = request_language(
+                        request.query_params.get("lang"),
+                        request.headers.get("accept-language"),
+                    )
+                    return JSONResponse(
+                        status_code=401,
+                        content=_error_detail(
+                            "unauthorized",
+                            _t("This service only accepts requests from the Reco Chile app.", lang),
+                            {},
+                        ),
+                    )
+            return await call_next(request)
 
     application.add_exception_handler(
         HTTPException, envelope_http_exception_handler

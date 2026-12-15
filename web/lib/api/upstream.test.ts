@@ -3,6 +3,7 @@ import {
   buildUpstreamUrl,
   clientAddress,
   DEFAULT_UPSTREAM_BASE_URL,
+  PROXY_SECRET_HEADER,
   proxyRequest,
   trustsForwardedFor,
   UNKNOWN_CLIENT_ADDRESS,
@@ -348,6 +349,31 @@ describe("proxyRequest", () => {
 
     const forwarded = new Headers(calls[0].init.headers);
     expect(forwarded.get("x-forwarded-for")).toBe(UNKNOWN_CLIENT_ADDRESS);
+  });
+
+  it("sends API_PROXY_SECRET and never a browser-supplied one", async () => {
+    const { calls, doFetch } = stubFetch(Response.json({}, { status: 200 }));
+    const request = new Request("http://localhost:3000/api/meta", {
+      headers: { [PROXY_SECRET_HEADER]: "forged" },
+    });
+
+    await proxyRequest(request, ["meta"], {
+      baseUrl: "http://localhost:8000",
+      fetch: doFetch,
+      env: { API_PROXY_SECRET: " s3cret " },
+    });
+    expect(new Headers(calls[0].init.headers).get(PROXY_SECRET_HEADER)).toBe(
+      "s3cret",
+    );
+
+    await proxyRequest(request, ["meta"], {
+      baseUrl: "http://localhost:8000",
+      fetch: doFetch,
+      env: {},
+    });
+    expect(
+      new Headers(calls[1].init.headers).get(PROXY_SECRET_HEADER),
+    ).toBeNull();
   });
 
   it("puts nothing but the address in the forwarded headers", async () => {
